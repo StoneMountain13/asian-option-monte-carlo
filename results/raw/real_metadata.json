@@ -1,0 +1,69 @@
+{
+  "pricing_seeds": [
+    2040,
+    2041,
+    2042,
+    2043,
+    2044,
+    2045,
+    2046,
+    2047,
+    2048,
+    2049,
+    2050,
+    2051,
+    2052,
+    2053,
+    2054,
+    2055,
+    2056,
+    2057,
+    2058,
+    2059,
+    2060,
+    2061,
+    2062,
+    2063,
+    2064,
+    2065,
+    2066,
+    2067,
+    2068,
+    2069
+  ],
+  "timing_seeds": [
+    2026,
+    2027,
+    2028,
+    2029,
+    2030
+  ],
+  "minimum_timing_seconds": 0.2,
+  "timing_repeats": 3,
+  "threads_per_process": 1,
+  "available_benchmark_cpus": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "python": "3.10.19",
+  "numpy": "1.26.4",
+  "pilot_paths": 5000,
+  "block_size": 20000,
+  "reference_seeds": [
+    91001,
+    91002,
+    91003
+  ],
+  "black_76_single_observation_check": {
+    "contract": "CU2506",
+    "analytic": 880.4547983521369,
+    "estimate": 880.4547983521443,
+    "absolute_error": 7.389644451905042e-12,
+    "standard_error": 7.478283846513451e-16
+  },
+  "total_wall_seconds": 170.42573466990143
+}

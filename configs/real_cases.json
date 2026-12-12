@@ -1,0 +1,59 @@
+[
+  {
+    "contract": "CU2106",
+    "valuation_date": "2021-03-31",
+    "calibration_start": "2020-12-29",
+    "calibration_returns": 60,
+    "first_observation": "2021-04-01",
+    "last_observation": "2021-04-30",
+    "observed_average": 68515.23809523809,
+    "observed_payoff": 2765.238095238092,
+    "model": {
+      "s0": 65750.0,
+      "strike": 65750.0,
+      "sigma": 0.20058763914804636,
+      "rate": 0.02,
+      "drift": 0.0,
+      "steps": 21,
+      "maturity": 0.08333333333333333
+    }
+  },
+  {
+    "contract": "CU2306",
+    "valuation_date": "2023-03-31",
+    "calibration_start": "2022-12-29",
+    "calibration_returns": 60,
+    "first_observation": "2023-04-03",
+    "last_observation": "2023-05-05",
+    "observed_average": 68489.04761904762,
+    "observed_payoff": 0.0,
+    "model": {
+      "s0": 69310.0,
+      "strike": 69310.0,
+      "sigma": 0.1378854132152074,
+      "rate": 0.02,
+      "drift": 0.0,
+      "steps": 21,
+      "maturity": 0.08333333333333333
+    }
+  },
+  {
+    "contract": "CU2506",
+    "valuation_date": "2025-03-31",
+    "calibration_start": "2024-12-26",
+    "calibration_returns": 60,
+    "first_observation": "2025-04-01",
+    "last_observation": "2025-04-30",
+    "observed_average": 76449.52380952382,
+    "observed_payoff": 0.0,
+    "model": {
+      "s0": 80280.0,
+      "strike": 80280.0,
+      "sigma": 0.09539328494095257,
+      "rate": 0.02,
+      "drift": 0.0,
+      "steps": 21,
+      "maturity": 0.08333333333333333
+    }
+  }
+]

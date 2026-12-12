@@ -1,0 +1,54 @@
+{
+  "references": {
+    "simulation": {
+      "price": 5.363875649003234,
+      "source": "quadrature",
+      "quadrature_price": 5.363875649003234,
+      "last_refinement_change": 4.795142061198021e-10,
+      "old_mc_gap": null,
+      "old_mc_se": null,
+      "verified": true
+    },
+    "CU2106": {
+      "price": 906.590363267147,
+      "source": "quadrature",
+      "quadrature_price": 906.590363267147,
+      "last_refinement_change": 3.381478563824203e-08,
+      "old_mc_gap": -0.0006849256786836122,
+      "old_mc_se": 0.0007254659432888329,
+      "verified": true
+    },
+    "CU2306": {
+      "price": 656.9675336256811,
+      "source": "quadrature",
+      "quadrature_price": 656.9675336256811,
+      "last_refinement_change": 3.4081267585861497e-08,
+      "old_mc_gap": -0.0006778523264756586,
+      "old_mc_se": 0.00035875261614319945,
+      "verified": true
+    },
+    "CU2506": {
+      "price": 526.4577191851861,
+      "source": "quadrature",
+      "quadrature_price": 526.4577191851861,
+      "last_refinement_change": 8.024153430596925e-08,
+      "old_mc_gap": -0.00017526701014958235,
+      "old_mc_se": 0.00019760787654945306,
+      "verified": true
+    }
+  },
+  "single_observation_errors": {
+    "simulation": 1.0658141036401503e-14,
+    "CU2106": 1.3642420526593924e-12,
+    "CU2306": 2.5011104298755527e-12,
+    "CU2506": 0.0
+  },
+  "python": "3.10.19",
+  "numpy": "1.26.4",
+  "scipy": "1.15.3",
+  "cpu_affinity": [
+    0
+  ],
+  "threads": 1,
+  "seconds": 73.1179211391136
+}
