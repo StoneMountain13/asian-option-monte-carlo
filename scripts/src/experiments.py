@@ -12,6 +12,8 @@ from time import perf_counter
 import numpy as np
 import pandas as pd
 
+from .runtime import SINGLE_THREAD_ENV
+
 MODEL = ['s0','strike','rate','sigma','maturity','steps']
 TASK = MODEL + ['n','seed','repeat','method','block_size','pilot_n','min_seconds']
 RESULT = ['estimate','standard_error','ci_low','ci_high','beta','pilot_zero_variance',
@@ -199,7 +201,7 @@ def run_experiments(config, root: Path, stage='all'):
     metadata = {'state':'running','stage_requested':stage,'config':config,
         'software':{name:version(name) for name in ['numpy','scipy','pandas','matplotlib','threadpoolctl']},
         'python':platform.python_version(),'platform':platform.platform(),
-        'hardware':{'cpu_model':cpu_model,'worker_cpu':0,'numerical_threads':1,
+        'hardware':{'cpu_model':cpu_model,'worker_cpu':min(os.sched_getaffinity(0)),'numerical_threads':1,
                     'max_authorized_cores':6,'parent_cpu_affinity':sorted(os.sched_getaffinity(0))},
         'timing':{'wall_seconds':'Mean per-estimate pricing time, including the independent CV pilot and all main paths; excludes subprocess startup, warmup, I/O and summary calculations.',
                   'internal_repeats':'Same seed repeated until at least min_seconds cumulative pricing time; this improves timing only and does not increase N.',
@@ -212,8 +214,7 @@ def run_experiments(config, root: Path, stage='all'):
         'new_worker_calls':0,'skipped_matching_requests':0}
     _metadata_write(meta_path,metadata,targets,completed,config)
     env = dict(os.environ)
-    for key in ['OMP_NUM_THREADS','OPENBLAS_NUM_THREADS','MKL_NUM_THREADS','NUMEXPR_NUM_THREADS','VECLIB_MAXIMUM_THREADS','BLIS_NUM_THREADS']:
-        env[key] = '1'
+    env.update(SINGLE_THREAD_ENV)
     env['PYTHONDONTWRITEBYTECODE'] = '1'
     env['PYTHONUNBUFFERED'] = '1'
     with run_path.open('a',encoding='utf-8',newline='') as stream:

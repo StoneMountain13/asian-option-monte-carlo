@@ -4,14 +4,12 @@ import json
 import math
 import os
 import platform
-from pathlib import Path
 from statistics import median
 from time import perf_counter
 
-# 单核计时在 NumPy 和 SciPy 加载前固定数值库的线程数。
-for key in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS",
-            "NUMEXPR_NUM_THREADS", "BLIS_NUM_THREADS"):
-    os.environ[key] = "1"
+from src.runtime import ROOT, SINGLE_THREAD_ENV
+
+os.environ.update(SINGLE_THREAD_ENV)
 
 import numpy as np
 import scipy
@@ -21,7 +19,6 @@ from scipy.stats import qmc
 from src.integration import integration_price
 from src.pricing import _fit_control, _merge_moments, _payoffs, geometric_price
 
-ROOT = Path(__file__).resolve().parents[1]
 RAW = ROOT / "results/raw"
 
 

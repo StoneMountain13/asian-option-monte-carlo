@@ -1,16 +1,15 @@
 """单核独立进程 worker：只向标准输出写一行 JSON。"""
 from __future__ import annotations
 
-import os
-# 环境与 CPU 约束须先于 NumPy/SciPy 导入。
-for key in ('OMP_NUM_THREADS', 'OPENBLAS_NUM_THREADS', 'MKL_NUM_THREADS',
-            'NUMEXPR_NUM_THREADS', 'VECLIB_MAXIMUM_THREADS', 'BLIS_NUM_THREADS'):
-    os.environ[key] = '1'
-os.sched_setaffinity(0, {min(os.sched_getaffinity(0))})
-
 import argparse
 import json
+import os
 import resource
+
+from src.runtime import SINGLE_THREAD_ENV
+
+os.environ.update(SINGLE_THREAD_ENV)
+
 from src.pricing import estimate
 
 
@@ -45,6 +44,7 @@ def run_task(task: dict) -> dict:
 
 
 def main():
+    os.sched_setaffinity(0, {min(os.sched_getaffinity(0))})
     parser = argparse.ArgumentParser()
     parser.add_argument('--task-json', required=True)
     args = parser.parse_args()

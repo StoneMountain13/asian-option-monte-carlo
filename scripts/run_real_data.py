@@ -2,12 +2,10 @@
 from __future__ import annotations
 
 import argparse
-from contextlib import contextmanager
 import csv
 from datetime import date
 import json
 from math import erfc, exp, fsum, log, sqrt
-import multiprocessing as mp
 import os
 from pathlib import Path
 from statistics import median
@@ -15,17 +13,15 @@ import subprocess
 import sys
 from time import perf_counter
 
-# 本进程和派生进程均使用单线程数值库。
-for variable in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS",
-                 "NUMEXPR_NUM_THREADS", "VECLIB_MAXIMUM_THREADS", "BLIS_NUM_THREADS"):
-    os.environ[variable] = "1"
+from src.runtime import ROOT, SINGLE_THREAD_ENV
+
+os.environ.update(SINGLE_THREAD_ENV)
 
 import numpy as np
 
-from run_parallel import _aggregate, _block_statistics
+from src.parallel import aggregate_blocks, block_jobs, block_statistics, dispatch_on
 from src.pricing import _fit_control, estimate, geometric_price
 
-ROOT = Path(__file__).resolve().parents[1]
 PARAMETERS = ROOT / "configs/real_cases.json"
 RAW = ROOT / "results/raw"
 CASES = (("CU2106", "2021-03-31"), ("CU2306", "2023-03-31"), ("CU2506", "2025-03-31"))
@@ -97,26 +93,9 @@ def write_csv(name, rows):
         writer.writerows(rows)
 
 
-@contextmanager
-def dispatch_on(cpus):
-    original = os.sched_getaffinity(0)
-    try:
-        os.sched_setaffinity(0, cpus)
-        if len(cpus) == 1:
-            yield map, 0.0
-        else:
-            started = perf_counter()
-            with mp.get_context("spawn").Pool(len(cpus)) as pool:
-                yield pool.map, perf_counter() - started
-    finally:
-        os.sched_setaffinity(0, original)
-
-
 def control_blocks(dispatch, model, n, stream, beta, known_g):
-    counts = [min(BLOCK, n - start) for start in range(0, n, BLOCK)]
-    jobs = [(count, model, seed, beta, known_g)
-            for count, seed in zip(counts, stream.spawn(len(counts)))]
-    return list(dispatch(_block_statistics, jobs))
+    jobs = block_jobs(model, n, BLOCK, stream, beta, known_g)
+    return list(dispatch(block_statistics, jobs))
 
 
 def black_check(case):
@@ -168,13 +147,13 @@ def reference_prices(cases, accuracy, cpus):
             known_g = geometric_price(model)
             stream = np.random.SeedSequence([seed, 11])
             blocks = control_blocks(dispatch, model, REFERENCE_BATCH, stream, beta, known_g)
-            n, price, standard_error = _aggregate(blocks)
+            n, price, standard_error = aggregate_blocks(blocks)
             if standard_error > target:
                 # 延续同一独立参考随机流和控制系数，并保留第一批统计量。
                 blocks.extend(control_blocks(
                     dispatch, model, REFERENCE_BATCH, stream, beta, known_g
                 ))
-                n, price, standard_error = _aggregate(blocks)
+                n, price, standard_error = aggregate_blocks(blocks)
             rows.append({
                 "contract": contract, "seed": seed, "n": n, "estimate": price,
                 "standard_error": standard_error, "target_standard_error": target,
@@ -216,7 +195,7 @@ def parallel_run(dispatch, model, n, seed):
     known_g = geometric_price(model)
     pilot_seconds = perf_counter() - start
     stream = np.random.SeedSequence([seed, 11])
-    count, price, standard_error = _aggregate(
+    count, price, standard_error = aggregate_blocks(
         control_blocks(dispatch, model, n, stream, beta, known_g)
     )
     return {"n": count, "estimate": price, "standard_error": standard_error,

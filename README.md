@@ -9,36 +9,23 @@
 | 位置 | 内容 |
 |---|---|
 | `report.pdf`、`slides.pdf` | 中文论文与课堂展示 |
-| `scripts/` | 实验入口、工作进程、依赖版本及 `src/` 下的定价与绘图模块 |
+| `scripts/` | 实验入口、依赖版本及 `src/` 下的定价、并行与绘图模块 |
 | `configs/` | 模拟参数、三个沪铜案例的标定参数、积分与取样配置 |
 | `results/raw/` | 主要实验的逐次记录、汇总表和运行环境 |
 
 ## 安装与快速复现
 
-以下命令从解压后的项目根目录执行。实验环境为 Linux、Python 3.10.19。完整并行对照需要六个可用 CPU 核。绘制中文图表需要 Fontconfig 和 Noto Sans CJK SC 字体，也可以用环境变量 `SLIDES_CJK_FONT` 指定简体中文字体文件。
+以下命令从项目根目录执行。实验环境为 Linux、Python 3.10.19。完整并行对照需要六个可用 CPU 核。绘制中文图表需要 Fontconfig 和 Noto Sans CJK SC 字体，也可以用环境变量 `SLIDES_CJK_FONT` 指定简体中文字体文件。
 
 ```bash
 python -m pip install -r scripts/requirements.txt
+python -B scripts/run.py --stage check
 python -B scripts/run.py --stage figures
 ```
 
-绘图命令直接读取随包记录。论文图 1 至图 3 写入 `results/figures/paper/`，第 8 页的 CU2506 对照图写入 `results/figures/slides_zh/`。
+快速核对命令用相同的 2,000 条路径比较全量与分块 MC，要求估价和标准误的绝对差均不超过 1e-12。默认设置下，估价约为 5.553832，标准误约为 0.178757。
 
-下面用同一组 2,000 条路径核对全量与分块估价，并检查两个标准误的差异。
-
-```bash
-OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -B - <<'PY'
-from math import isclose
-from scripts.src.pricing import estimate
-
-model = dict(s0=100, strike=100, rate=0.03, sigma=0.2, maturity=1, steps=52)
-a, b = (estimate(model, method, n=2000, seed=31415, block_size=500)
-        for method in ("A", "B"))
-for field in ("estimate", "standard_error"):
-    assert isclose(a[field], b[field], rel_tol=0, abs_tol=1e-12), field
-print(b["estimate"], b["standard_error"])
-PY
-```
+绘图命令直接读取随包记录，将论文图 1 至图 3 写入 `results/figures/paper/`，将展示稿第 8 页的 CU2506 对照图写入 `results/figures/slides_zh/`。
 
 ## 复现实验
 
@@ -75,4 +62,4 @@ python -B scripts/run_real_data.py --prepare-only --data-root /path/to/rqdata/da
 
 [StoneMountain13/asian-option-monte-carlo](https://github.com/StoneMountain13/asian-option-monte-carlo)
 
-提交包版本：`$Format:%H$`。
+本次提交的代码版本（commit ID）为 [`$Format:%H$`](https://github.com/StoneMountain13/asian-option-monte-carlo/commit/$Format:%H$)。
