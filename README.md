@@ -62,4 +62,4 @@ python -B scripts/run_real_data.py --prepare-only --data-root /path/to/rqdata/da
 
 [StoneMountain13/asian-option-monte-carlo](https://github.com/StoneMountain13/asian-option-monte-carlo)
 
-本次提交的代码版本（commit ID）为 [`$Format:%H$`](https://github.com/StoneMountain13/asian-option-monte-carlo/commit/$Format:%H$)。
+本次提交的代码版本（commit ID）为 [`984c4560b372d0c278927f8ad07bf90accdd47ec`](https://github.com/StoneMountain13/asian-option-monte-carlo/commit/984c4560b372d0c278927f8ad07bf90accdd47ec)。
